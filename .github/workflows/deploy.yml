@@ -1,0 +1,45 @@
+name: Edge GPU Deployment Pipeline
+
+on:
+  push:
+    branches: [ "main" ]  # This tells GitHub: "Keep your eyes peeled. The absolute second a developer pushes code to the main branch, wake up and run this script."
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # By default, GitHub Actions isn't allowed to publish files to your profile. This line explicitly grants the cloud server the security permissions required to upload the final Docker image to your GitHub account.
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4   # The cloud server starts completely blank. This command copies your repository files (Dockerfile, main.py) onto the cloud machine so it has the code it needs to work with.
+
+      # Sets up ARM64 emulation so we can build NVIDIA L4T containers on standard x86 cloud servers
+      - name: Set up QEMU (ARM64 Emulation)
+        uses: actions/setup-qemu-action@v3  # (CRITICAL): GitHub’s cloud servers run on standard x86 Intel/AMD processors. However, your Jetson Orin Nano runs on an ARM64 processor. If an Intel server tries to execute the RUN apt-get install lines inside an ARM64 image, it will crash instantly. QEMU is an emulator. It tricks the Intel cloud server into pretending it's an ARM64 processor, allowing it to compile the image safely.
+
+      - name: Set up Docker Buildx
+        uses: actions/setup-buildx-action@v3 # It enables multi-architecture compiling and advanced cloud caching features.
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push ARM64 GPU Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/jetson-ai:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
