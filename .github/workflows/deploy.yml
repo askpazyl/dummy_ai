@@ -21,10 +21,10 @@ jobs:
 
       # Sets up ARM64 emulation so we can build NVIDIA L4T containers on standard x86 cloud servers
       - name: Set up QEMU (ARM64 Emulation)
-        uses: actions/setup-qemu-action@v3  # (CRITICAL): GitHub’s cloud servers run on standard x86 Intel/AMD processors. However, your Jetson Orin Nano runs on an ARM64 processor. If an Intel server tries to execute the RUN apt-get install lines inside an ARM64 image, it will crash instantly. QEMU is an emulator. It tricks the Intel cloud server into pretending it's an ARM64 processor, allowing it to compile the image safely.
+        uses: docker/setup-qemu-action@v3  # (CRITICAL): GitHub’s cloud servers run on standard x86 Intel/AMD processors. However, your Jetson Orin Nano runs on an ARM64 processor. If an Intel server tries to execute the RUN apt-get install lines inside an ARM64 image, it will crash instantly. QEMU is an emulator. It tricks the Intel cloud server into pretending it's an ARM64 processor, allowing it to compile the image safely.
 
       - name: Set up Docker Buildx
-        uses: actions/setup-buildx-action@v3 # It enables multi-architecture compiling and advanced cloud caching features.
+        uses: docker/setup-buildx-action@v3 # It enables multi-architecture compiling and advanced cloud caching features.
 
       - name: Log in to GitHub Container Registry (GHCR)
         uses: docker/login-action@v3
