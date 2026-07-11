@@ -1,5 +1,5 @@
-# Using official NVIDIA JetPack 6 base image for Ubuntu 22.04
-FROM nvcr.io/nvidia/l4t-base:r36.4.0
+
+FROM ubuntu:22.04
 
 WORKDIR /app
 
