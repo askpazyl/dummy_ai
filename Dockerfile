@@ -1,5 +1,5 @@
 
-FROM FROM --platform=linux/arm64 nvcr.io/nvidia/l4t-base:r36.4.0
+FROM --platform=linux/arm64 nvcr.io/nvidia/l4t-base:r36.4.0
 
 WORKDIR /app
 
